@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Governança de Chamadas — Customer Care</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+  :root {
+    --black:   #000000;
+    --royal:   #1A23CC;
+    --royal-l: #2330e8;
+    --gray-bg: #F0F0F0;
+    --bege:    #D4B483;
+    --white:   #FFFFFF;
+    --dark:    #1A1A1A;
+    --mid:     #555555;
+    --light:   #FAFAFA;
+    --border:  #E0E0E0;
+    --red:     #C0392B;
+    --green:   #1A7A4A;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--gray-bg);
+    color: var(--dark);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--black);
+    padding: 0 40px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-text {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--white);
+    letter-spacing: 0.5px;
+  }
+
+  .logo-text span {
+    font-weight: 300;
+    color: #999;
+  }
+
+  .logo-dot {
+    width: 8px; height: 8px;
+    background: var(--bege);
+    border-radius: 50%;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .month-selector {
+    background: #1a1a1a;
+    border: 1px solid #333;
+    color: var(--white);
+    padding: 6px 14px;
+    border-radius: 4px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    outline: none;
+  }
+
+  .month-selector option { background: #1a1a1a; }
+
+  .last-update {
+    font-size: 11px;
+    color: #666;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* ── MAIN ── */
+  main {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 32px 40px 60px;
+  }
+
+  /* ── PAGE TITLE ── */
+  .page-title {
+    margin-bottom: 32px;
+  }
+
+  .page-title h1 {
+    font-size: 26px;
+    font-weight: 500;
+    color: var(--dark);
+    letter-spacing: -0.3px;
+  }
+
+  .page-title p {
+    font-size: 13px;
+    color: var(--mid);
+    margin-top: 4px;
+  }
+
+  .title-accent {
+    width: 3px;
+    height: 28px;
+    background: var(--royal);
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: 12px;
+    border-radius: 2px;
+  }
+
+  /* ── LOADING ── */
+  #loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 300px;
+    gap: 16px;
+  }
+
+  .spinner {
+    width: 36px; height: 36px;
+    border: 3px solid var(--border);
+    border-top-color: var(--royal);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  #loading p { font-size: 13px; color: var(--mid); }
+
+  /* ── SECTION LABEL ── */
+  .section-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--mid);
+    margin-bottom: 14px;
+    margin-top: 32px;
+  }
+
+  /* ── KPI GRID ── */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .kpi-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .kpi-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    padding: 20px 22px 18px;
+    position: relative;
+    overflow: hidden;
+    transition: box-shadow 0.2s;
+  }
+
+  .kpi-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: var(--border);
+  }
+
+  .kpi-card.accent-royal::before { background: var(--royal); }
+  .kpi-card.accent-bege::before  { background: var(--bege); }
+  .kpi-card.accent-red::before   { background: var(--red); }
+  .kpi-card.accent-green::before { background: var(--green); }
+  .kpi-card.accent-dark::before  { background: var(--dark); }
+
+  .kpi-label {
+    font-size: 11px;
+    color: var(--mid);
+    font-weight: 500;
+    letter-spacing: 0.3px;
+    margin-bottom: 8px;
+    line-height: 1.4;
+  }
+
+  .kpi-value {
+    font-size: 36px;
+    font-weight: 600;
+    color: var(--dark);
+    line-height: 1;
+    letter-spacing: -1px;
+  }
+
+  .kpi-value.red   { color: var(--red); }
+  .kpi-value.royal { color: var(--royal); }
+  .kpi-value.green { color: var(--green); }
+  .kpi-value.bege  { color: #a08040; }
+
+  .kpi-sub {
+    font-size: 11px;
+    color: #999;
+    margin-top: 6px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* ── CHART GRID ── */
+  .chart-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .chart-grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .chart-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    padding: 24px;
+  }
+
+  .chart-card.full { grid-column: 1 / -1; }
+
+  .chart-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--dark);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .chart-sub {
+    font-size: 11px;
+    color: var(--mid);
+    margin-bottom: 20px;
+  }
+
+  .chart-wrap {
+    position: relative;
+    height: 220px;
+  }
+
+  .chart-wrap.tall { height: 280px; }
+
+  /* ── TREND TABLE ── */
+  .trend-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+
+  .trend-table th {
+    text-align: left;
+    padding: 8px 12px;
+    font-weight: 600;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--mid);
+    border-bottom: 2px solid var(--border);
+  }
+
+  .trend-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    color: var(--dark);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+  }
+
+  .trend-table tr:last-child td { border-bottom: none; }
+  .trend-table tr:hover td { background: #f8f8f8; }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 2px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  .badge-red   { background: #fdecea; color: var(--red); }
+  .badge-green { background: #e6f4ed; color: var(--green); }
+  .badge-gray  { background: #f0f0f0; color: var(--mid); }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--black);
+    text-align: center;
+    padding: 20px;
+    font-size: 11px;
+    color: #444;
+    margin-top: 40px;
+  }
+
+  footer span { color: var(--bege); }
+
+  /* ── ERROR ── */
+  .error-box {
+    background: #fff5f5;
+    border: 1px solid #fcc;
+    padding: 20px 24px;
+    border-radius: 4px;
+    color: var(--red);
+    font-size: 13px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-dot"></div>
+    <div class="logo-text">ALUN <span>BUSINESS</span></div>
+  </div>
+  <div class="header-right">
+    <select class="month-selector" id="monthSelect" onchange="renderDashboard()">
+      <option value="all">Todos os meses</option>
+    </select>
+    <div class="last-update" id="lastUpdate">—</div>
+  </div>
+</header>
+
+<main>
+  <div class="page-title">
+    <h1><span class="title-accent"></span>Governança de Chamadas — Customer Care</h1>
+    <p>CX Geral · CX Banco do Brasil · Análise mensal de chamadas perdidas</p>
+  </div>
+
+  <div id="loading">
+    <div class="spinner"></div>
+    <p>Carregando dados...</p>
+  </div>
+
+  <div id="dashboard" style="display:none"></div>
+</main>
+
+<footer>
+  <span>ALUN BUSINESS</span> · Governança de Chamadas · Customer Care N1 · Uso interno
+</footer>
+
+<script>
+const SHEET_ID = '1dqd6IFeYryQ7cNlDvQpvJ4mV0_fwnq6EyFJGj7kzMko';
+const CSV_URL  = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=0`;
+
+// Column mapping — matches renamed columns in Sheets
+const COL = {
+  mes:           'Mês',
+  total_rec:     'Total Chamadas Recebidas',
+  total_atend:   'Total Chamadas Atendidas',
+  taxa_atend:    'Taxa de Atendimento',
+  total_perd:    'Total Perdidas',
+  taxa_perd:     'Taxa de Perda',
+  perd_reais:    'Perdidas Reais (sem motivo justificável)',
+  reuniao_time:  'Reuniões do Time',
+  reuniao_emp:   'Reuniões empresa - All Hands/Monthly Meeting',
+  fora_hor:      'Fora do Horário',
+  feriado:       'Feriado',
+  retornadas:    'Chamadas Retornadas',
+  taxa_ret:      'Taxa de Retorno',
+  perd_geral:    'Perdidas Cx Geral',
+  perd_bb:       'Perdidas Cx BB',
+  taxa_geral:    'Taxa de Perda CX Geral',
+  taxa_bb:       'Taxa de Perda CX BB',
+  mot_picked:    'Motivo: Não atendida',
+  mot_avail:     'Motivo: Ninguém disponível',
+  mot_cancel:    'Motivo: Cancelado pelo  cliente',
+  mot_online:    'Motivo: Ninguém online',
+};
+
+const ROYAL = '#1A23CC';
+const BEGE  = '#D4B483';
+const RED   = '#C0392B';
+const GREEN = '#1A7A4A';
+const GRAY  = '#CCCCCC';
+
+let allData = [];
+let charts  = {};
+
+function parseCSV(text) {
+  const lines = text.trim().split('\n');
+  const headers = lines[0].split(',').map(h => h.trim().replace(/\r/g,''));
+  return lines.slice(1).map(line => {
+    const vals = line.split(',').map(v => v.trim().replace(/\r/g,''));
+    const row = {};
+    headers.forEach((h, i) => row[h] = vals[i] || '0');
+    return row;
+  }).filter(r => r[COL.mes] && r[COL.mes] !== '');
+}
+
+function n(row, key) { return parseFloat(row[COL[key]]) || 0; }
+function fmt(v, dec=1) { return Number(v).toLocaleString('pt-BR', {minimumFractionDigits:dec, maximumFractionDigits:dec}); }
+
+function destroyCharts() {
+  Object.values(charts).forEach(c => { try { c.destroy(); } catch(e){} });
+  charts = {};
+}
+
+function renderDashboard() {
+  destroyCharts();
+  const sel = document.getElementById('monthSelect').value;
+  const data = sel === 'all' ? allData : allData.filter(r => r[COL.mes] === sel);
+  if (!data.length) return;
+
+  // Aggregate
+  const agg = (key) => data.reduce((s, r) => s + n(r, key), 0);
+  const avgRate = (key) => data.length === 1 ? n(data[0], key) : (agg('total_perd') > 0 ? (agg('perd_reais') / agg('total_perd') * 100) : 0);
+
+  const totalRec    = agg('total_rec');
+  const totalAtend  = agg('total_atend');
+  const taxaAtend   = totalRec > 0 ? totalAtend / totalRec * 100 : 0;
+  const totalPerd   = agg('total_perd');
+  const taxaPerd    = totalRec > 0 ? totalPerd / totalRec * 100 : 0;
+  const perdReais   = agg('perd_reais');
+  const retornadas  = agg('retornadas');
+  const taxaRet     = totalPerd > 0 ? retornadas / totalPerd * 100 : 0;
+  const perdGeral   = agg('perd_geral');
+  const perdBB      = agg('perd_bb');
+  const reunTime    = agg('reuniao_time');
+  const reunEmp     = agg('reuniao_emp');
+  const foraHor     = agg('fora_hor');
+  const feriado     = agg('feriado');
+  const motPicked   = agg('mot_picked');
+  const motAvail    = agg('mot_avail');
+  const motCancel   = agg('mot_cancel');
+  const motOnline   = agg('mot_online');
+
+  const taxaGeral = data.length === 1 ? n(data[0], 'taxa_geral') : (totalRec > 0 ? perdGeral / totalRec * 100 : 0);
+  const taxaBB    = data.length === 1 ? n(data[0], 'taxa_bb')    : (totalRec > 0 ? perdBB    / totalRec * 100 : 0);
+
+  const dash = document.getElementById('dashboard');
+  dash.innerHTML = `
+    <div class="section-label">Visão Geral</div>
+    <div class="kpi-grid">
+      <div class="kpi-card accent-royal">
+        <div class="kpi-label">Total Chamadas Recebidas</div>
+        <div class="kpi-value royal">${totalRec}</div>
+        <div class="kpi-sub">${fmt(taxaAtend)}% atendidas</div>
+      </div>
+      <div class="kpi-card accent-dark">
+        <div class="kpi-label">Total Chamadas Atendidas</div>
+        <div class="kpi-value">${totalAtend}</div>
+        <div class="kpi-sub">de ${totalRec} recebidas</div>
+      </div>
+      <div class="kpi-card accent-red">
+        <div class="kpi-label">Total Chamadas Perdidas</div>
+        <div class="kpi-value red">${totalPerd}</div>
+        <div class="kpi-sub">${fmt(taxaPerd)}% das recebidas</div>
+      </div>
+      <div class="kpi-card accent-green">
+        <div class="kpi-label">Chamadas Retornadas</div>
+        <div class="kpi-value green">${retornadas}</div>
+        <div class="kpi-sub">${fmt(taxaRet)}% das perdidas</div>
+      </div>
+    </div>
+
+    <div class="kpi-grid-2">
+      <div class="kpi-card accent-red">
+        <div class="kpi-label">Perdidas Reais</div>
+        <div class="kpi-value red">${perdReais}</div>
+        <div class="kpi-sub">sem justificativa</div>
+      </div>
+      <div class="kpi-card accent-bege">
+        <div class="kpi-label">Reuniões do Time</div>
+        <div class="kpi-value bege">${reunTime}</div>
+        <div class="kpi-sub">fixas + excepcionais</div>
+      </div>
+      <div class="kpi-card accent-bege">
+        <div class="kpi-label">Reuniões da Empresa</div>
+        <div class="kpi-value bege">${reunEmp}</div>
+        <div class="kpi-sub">all-hands / monthly</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Fora do Horário + Feriado</div>
+        <div class="kpi-value">${foraHor + feriado}</div>
+        <div class="kpi-sub">${foraHor} fora + ${feriado} feriado</div>
+      </div>
+    </div>
+
+    <div class="section-label">Distribuição & Motivos</div>
+    <div class="chart-grid">
+      <div class="chart-card">
+        <div class="chart-title">Classificação das Perdidas</div>
+        <div class="chart-sub">Distribuição por categoria</div>
+        <div class="chart-wrap"><canvas id="chartStatus"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Motivos das Perdidas Reais</div>
+        <div class="chart-sub">Por tipo de indisponibilidade</div>
+        <div class="chart-wrap"><canvas id="chartMotivos"></canvas></div>
+      </div>
+    </div>
+
+    <div class="section-label">Por Fila</div>
+    <div class="chart-grid">
+      <div class="chart-card">
+        <div class="chart-title">CX Geral vs CX Banco do Brasil</div>
+        <div class="chart-sub">Chamadas perdidas por fila</div>
+        <div class="chart-wrap"><canvas id="chartFilas"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Taxa de Perda por Fila</div>
+        <div class="chart-sub">Percentual de perda</div>
+        <div class="chart-wrap"><canvas id="chartTaxaFilas"></canvas></div>
+      </div>
+    </div>
+
+    ${allData.length > 1 ? `
+    <div class="section-label">Evolução Histórica</div>
+    <div class="chart-grid">
+      <div class="chart-card full">
+        <div class="chart-title">Chamadas Perdidas ao Longo do Tempo</div>
+        <div class="chart-sub">Total perdidas, perdidas reais e retornadas</div>
+        <div class="chart-wrap tall"><canvas id="chartHistorico"></canvas></div>
+      </div>
+    </div>
+    ` : ''}
+
+    <div class="section-label">Histórico por Mês</div>
+    <div class="chart-card">
+      <div class="chart-title">Tabela de Dados</div>
+      <div class="chart-sub" style="margin-bottom:16px">Todos os meses disponíveis</div>
+      <table class="trend-table">
+        <thead>
+          <tr>
+            <th>Mês</th>
+            <th>Recebidas</th>
+            <th>Atendidas</th>
+            <th>Taxa Atend.</th>
+            <th>Perdidas</th>
+            <th>Taxa Perda</th>
+            <th>Reais</th>
+            <th>Retornadas</th>
+            <th>Taxa Ret.</th>
+            <th>CX Geral</th>
+            <th>CX BB</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${allData.map(r => `
+          <tr>
+            <td><strong>${r[COL.mes]}</strong></td>
+            <td>${n(r,'total_rec')}</td>
+            <td>${n(r,'total_atend')}</td>
+            <td><span class="badge badge-green">${fmt(n(r,'taxa_atend'))}%</span></td>
+            <td>${n(r,'total_perd')}</td>
+            <td><span class="badge badge-red">${fmt(n(r,'taxa_perd'))}%</span></td>
+            <td>${n(r,'perd_reais')}</td>
+            <td>${n(r,'retornadas')}</td>
+            <td><span class="badge badge-gray">${fmt(n(r,'taxa_ret'))}%</span></td>
+            <td>${n(r,'perd_geral')}</td>
+            <td>${n(r,'perd_bb')}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+
+  // Chart defaults
+  Chart.defaults.font.family = 'DM Sans';
+  Chart.defaults.font.size   = 12;
+  Chart.defaults.color       = '#555';
+
+  const barOpts = {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { display: false }, border: { display: false } },
+      y: { grid: { color: '#f0f0f0' }, border: { display: false }, ticks: { precision: 0 } }
+    }
+  };
+
+  // Status donut
+  charts.status = new Chart(document.getElementById('chartStatus'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Perdidas Reais', 'Reunião Time', 'Reunião Empresa', 'Fora Horário', 'Feriado'],
+      datasets: [{ data: [perdReais, reunTime, reunEmp, foraHor, feriado],
+        backgroundColor: [RED, BEGE, '#a08040', GRAY, '#888'],
+        borderWidth: 0, hoverOffset: 6 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout: '62%',
+      plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, padding: 12, font: { size: 11 } } } }
+    }
+  });
+
+  // Motivos bar
+  const motLabels = [], motVals = [], motColors = [];
+  if (motPicked > 0) { motLabels.push('Não atendida'); motVals.push(motPicked); motColors.push(RED); }
+  if (motAvail  > 0) { motLabels.push('Ninguém disponível'); motVals.push(motAvail);  motColors.push(BEGE); }
+  if (motOnline > 0) { motLabels.push('Ninguém online'); motVals.push(motOnline); motColors.push('#888'); }
+  if (motCancel > 0) { motLabels.push('Cancelado'); motVals.push(motCancel); motColors.push(GRAY); }
+
+  charts.motivos = new Chart(document.getElementById('chartMotivos'), {
+    type: 'bar',
+    data: { labels: motLabels, datasets: [{ data: motVals, backgroundColor: motColors, borderRadius: 3, borderSkipped: false }] },
+    options: { ...barOpts, plugins: { legend: { display: false } } }
+  });
+
+  // Filas bar
+  charts.filas = new Chart(document.getElementById('chartFilas'), {
+    type: 'bar',
+    data: {
+      labels: ['CX Geral', 'CX Banco do Brasil'],
+      datasets: [{ data: [perdGeral, perdBB], backgroundColor: [ROYAL, BEGE], borderRadius: 3, borderSkipped: false }]
+    },
+    options: { ...barOpts }
+  });
+
+  // Taxa filas
+  charts.taxaFilas = new Chart(document.getElementById('chartTaxaFilas'), {
+    type: 'bar',
+    data: {
+      labels: ['CX Geral', 'CX Banco do Brasil'],
+      datasets: [{ data: [fmt(taxaGeral, 1), fmt(taxaBB, 1)], backgroundColor: [ROYAL, BEGE], borderRadius: 3, borderSkipped: false }]
+    },
+    options: {
+      ...barOpts,
+      scales: { ...barOpts.scales, y: { ...barOpts.scales.y, ticks: { callback: v => v + '%' } } },
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ctx.raw + '%' } } }
+    }
+  });
+
+  // Histórico
+  if (allData.length > 1 && document.getElementById('chartHistorico')) {
+    const meses = allData.map(r => r[COL.mes]);
+    charts.historico = new Chart(document.getElementById('chartHistorico'), {
+      type: 'line',
+      data: {
+        labels: meses,
+        datasets: [
+          { label: 'Total Perdidas', data: allData.map(r => n(r,'total_perd')), borderColor: RED,   backgroundColor: RED+'22',   tension: 0.3, fill: true,  pointRadius: 5 },
+          { label: 'Perdidas Reais', data: allData.map(r => n(r,'perd_reais')), borderColor: '#e05','#e0055522', tension: 0.3, fill: false, pointRadius: 5 },
+          { label: 'Retornadas',     data: allData.map(r => n(r,'retornadas')), borderColor: GREEN, backgroundColor: GREEN+'22', tension: 0.3, fill: false, pointRadius: 5 },
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, padding: 14, font: { size: 11 } } } },
+        scales: {
+          x: { grid: { display: false }, border: { display: false } },
+          y: { grid: { color: '#f0f0f0' }, border: { display: false }, ticks: { precision: 0 } }
+        }
+      }
+    });
+  }
+}
+
+async function loadData() {
+  try {
+    const res  = await fetch(CSV_URL);
+    const text = await res.text();
+    allData = parseCSV(text);
+
+    if (!allData.length) throw new Error('Nenhum dado encontrado na planilha.');
+
+    // Populate month selector
+    const sel = document.getElementById('monthSelect');
+    allData.forEach(r => {
+      const opt = document.createElement('option');
+      opt.value = r[COL.mes];
+      opt.textContent = r[COL.mes];
+      sel.appendChild(opt);
+    });
+
+    // Set to last month by default
+    sel.value = allData[allData.length - 1][COL.mes];
+
+    const now = new Date();
+    document.getElementById('lastUpdate').textContent =
+      `Atualizado ${now.toLocaleDateString('pt-BR')} ${now.toLocaleTimeString('pt-BR', {hour:'2-digit',minute:'2-digit'})}`;
+
+    document.getElementById('loading').style.display   = 'none';
+    document.getElementById('dashboard').style.display = 'block';
+
+    renderDashboard();
+  } catch(e) {
+    document.getElementById('loading').innerHTML = `
+      <div class="error-box">
+        <strong>Erro ao carregar dados</strong><br><br>
+        ${e.message}<br><br>
+        Verifique se a planilha está compartilhada como "Qualquer pessoa com o link pode visualizar".
+      </div>`;
+  }
+}
+
+loadData();
+</script>
+</body>
+</html>
